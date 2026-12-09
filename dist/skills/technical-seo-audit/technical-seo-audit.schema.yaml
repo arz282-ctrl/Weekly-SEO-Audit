@@ -1,0 +1,704 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://example.com/schemas/technical-seo-audit.schema.yaml
+title: Technical SEO Audit Report
+description: >-
+  Structured input and output contract for an evidence-led technical SEO audit.
+  The schema prevents universal checklist claims by requiring scope, evidence,
+  conditional applicability, confidence, prioritization, and validation.
+type: object
+additionalProperties: false
+required:
+  - audit
+  - scope
+  - methodology
+  - executive_summary
+  - findings
+  - checklist_results
+  - uncertainty_register
+  - remediation_roadmap
+  - verification_plan
+properties:
+  audit:
+    $ref: '#/$defs/audit_metadata'
+  scope:
+    $ref: '#/$defs/scope'
+  methodology:
+    $ref: '#/$defs/methodology'
+  executive_summary:
+    $ref: '#/$defs/executive_summary'
+  findings:
+    type: array
+    description: Prioritized, evidence-backed issues and exceptions.
+    items:
+      $ref: '#/$defs/finding'
+  checklist_results:
+    type: array
+    description: One result for every requested SEO checklist category.
+    minItems: 1
+    items:
+      $ref: '#/$defs/checklist_result'
+  uncertainty_register:
+    type: array
+    description: Missing evidence, unresolved intent, sampling limitations, and hypotheses.
+    items:
+      $ref: '#/$defs/uncertainty'
+  remediation_roadmap:
+    type: array
+    description: Ordered implementation actions grouped by urgency and dependency.
+    items:
+      $ref: '#/$defs/roadmap_item'
+  verification_plan:
+    $ref: '#/$defs/verification_plan'
+$defs:
+  audit_metadata:
+    type: object
+    additionalProperties: false
+    required:
+      - title
+      - audit_date
+      - target
+      - audit_type
+      - overall_confidence
+    properties:
+      title:
+        type: string
+        minLength: 1
+      audit_date:
+        type: string
+        format: date
+      target:
+        type: string
+        description: Domain, URL, application, or pre-launch property being audited.
+      audit_type:
+        type: string
+        enum:
+          - full_site
+          - page
+          - template
+          - pre_launch
+          - migration
+          - focused_diagnosis
+          - follow_up
+      overall_confidence:
+        $ref: '#/$defs/confidence'
+      prepared_by:
+        type: string
+      report_version:
+        type: string
+
+  scope:
+    type: object
+    additionalProperties: false
+    required:
+      - primary_domain
+      - included_areas
+      - excluded_areas
+      - page_types
+      - target_devices
+      - indexation_intent
+    properties:
+      primary_domain:
+        type: string
+        format: uri
+      subdomains:
+        type: array
+        items:
+          type: string
+          format: hostname
+      protocols:
+        type: array
+        items:
+          type: string
+          enum: [http, https]
+      locales:
+        type: array
+        items:
+          type: string
+      included_areas:
+        type: array
+        items:
+          type: string
+      excluded_areas:
+        type: array
+        items:
+          type: string
+      page_types:
+        type: array
+        minItems: 1
+        items:
+          $ref: '#/$defs/page_type'
+      target_devices:
+        type: array
+        items:
+          type: string
+          enum: [desktop, mobile, tablet, all]
+      authenticated_areas:
+        type: boolean
+      indexation_intent:
+        type: string
+        description: Human-confirmed or inferred rules for what should be indexable.
+      important_landing_pages:
+        type: array
+        items:
+          type: string
+          format: uri
+      business_goals:
+        type: array
+        items:
+          type: string
+      crawl_limit:
+        type: integer
+        minimum: 1
+      sampling_method:
+        type: string
+
+  methodology:
+    type: object
+    additionalProperties: false
+    required:
+      - crawl_or_review_method
+      - rendering_mode
+      - user_agent
+      - data_sources
+      - coverage
+      - limitations
+    properties:
+      crawl_or_review_method:
+        type: array
+        items:
+          type: string
+      rendering_mode:
+        type: string
+        enum:
+          - raw_html
+          - rendered_html
+          - both
+          - not_applicable
+      user_agent:
+        type: string
+      crawl_date_time:
+        type: string
+        format: date-time
+      data_sources:
+        type: array
+        minItems: 1
+        items:
+          $ref: '#/$defs/data_source'
+      coverage:
+        type: object
+        additionalProperties: false
+        required:
+          - urls_discovered
+          - urls_reviewed
+          - templates_reviewed
+        properties:
+          urls_discovered:
+            type: integer
+            minimum: 0
+          urls_reviewed:
+            type: integer
+            minimum: 0
+          templates_reviewed:
+            type: integer
+            minimum: 0
+          field_data_coverage:
+            type: string
+          lab_data_coverage:
+            type: string
+      limitations:
+        type: array
+        items:
+          type: string
+
+  executive_summary:
+    type: object
+    additionalProperties: false
+    required:
+      - overall_assessment
+      - highest_impact_findings
+      - first_actions
+    properties:
+      overall_assessment:
+        type: string
+      highest_impact_findings:
+        type: array
+        items:
+          type: string
+      affected_templates_or_url_patterns:
+        type: array
+        items:
+          type: string
+      first_actions:
+        type: array
+        items:
+          type: string
+      business_consequences:
+        type: array
+        items:
+          type: string
+      confidence:
+        $ref: '#/$defs/confidence'
+
+  finding:
+    type: object
+    additionalProperties: false
+    required:
+      - id
+      - category
+      - status
+      - severity
+      - impact
+      - confidence
+      - scope
+      - evidence
+      - applicable_condition
+      - recommended_action
+      - validation_test
+    properties:
+      id:
+        type: string
+        pattern: '^SEO-[0-9]{3,}$'
+      category:
+        $ref: '#/$defs/checklist_category'
+      status:
+        $ref: '#/$defs/status'
+      severity:
+        $ref: '#/$defs/severity'
+      impact:
+        type: string
+        enum: [critical, high, medium, low, informational]
+      confidence:
+        $ref: '#/$defs/confidence'
+      scope:
+        $ref: '#/$defs/finding_scope'
+      evidence:
+        type: array
+        minItems: 1
+        items:
+          $ref: '#/$defs/evidence'
+      applicable_condition:
+        type: string
+        description: Why this check matters for this page type, intent, device, or business goal.
+      observed_defect:
+        type: string
+      recommendation_type:
+        type: string
+        enum:
+          - observed_defect
+          - risk
+          - best_practice
+          - hypothesis
+          - access_gap
+          - measurement_gap
+      recommended_action:
+        type: string
+      owner:
+        type: string
+      dependencies:
+        type: array
+        items:
+          type: string
+      effort:
+        $ref: '#/$defs/effort'
+      reversibility:
+        type: string
+        enum: [easy, moderate, difficult, irreversible, unknown]
+      priority_score:
+        type: number
+        minimum: 0
+      priority_rationale:
+        type: string
+      validation_test:
+        $ref: '#/$defs/validation_test'
+      related_finding_ids:
+        type: array
+        items:
+          type: string
+          pattern: '^SEO-[0-9]{3,}$'
+
+  checklist_result:
+    type: object
+    additionalProperties: false
+    required:
+      - category
+      - status
+      - scope
+      - summary
+      - evidence
+      - validation_needed
+    properties:
+      category:
+        $ref: '#/$defs/checklist_category'
+      status:
+        $ref: '#/$defs/status'
+      scope:
+        $ref: '#/$defs/finding_scope'
+      summary:
+        type: string
+      evidence:
+        type: array
+        items:
+          $ref: '#/$defs/evidence'
+      finding_ids:
+        type: array
+        items:
+          type: string
+          pattern: '^SEO-[0-9]{3,}$'
+      intentional_exception_reason:
+        type: string
+      unable_to_verify_reason:
+        type: string
+      validation_needed:
+        type: boolean
+      notes:
+        type: array
+        items:
+          type: string
+
+  uncertainty:
+    type: object
+    additionalProperties: false
+    required:
+      - id
+      - type
+      - description
+      - effect_on_conclusions
+      - resolution
+    properties:
+      id:
+        type: string
+        pattern: '^UNC-[0-9]{3,}$'
+      type:
+        type: string
+        enum:
+          - missing_access
+          - missing_data
+          - dynamic_behavior
+          - sampling_limit
+          - ambiguous_intent
+          - stale_data
+          - unavailable_field_data
+          - unavailable_server_logs
+          - human_review_required
+      description:
+        type: string
+      affected_categories:
+        type: array
+        items:
+          $ref: '#/$defs/checklist_category'
+      effect_on_conclusions:
+        type: string
+      resolution:
+        type: string
+      owner:
+        type: string
+      target_date:
+        type: string
+        format: date
+
+  roadmap_item:
+    type: object
+    additionalProperties: false
+    required:
+      - id
+      - phase
+      - action
+      - rationale
+      - finding_ids
+      - dependencies
+      - acceptance_criteria
+    properties:
+      id:
+        type: string
+        pattern: '^ROADMAP-[0-9]{3,}$'
+      phase:
+        type: string
+        enum:
+          - immediate_risk_reduction
+          - template_engineering
+          - content_ux
+          - measurement_access
+          - optional_improvement
+      action:
+        type: string
+      rationale:
+        type: string
+      finding_ids:
+        type: array
+        items:
+          type: string
+          pattern: '^SEO-[0-9]{3,}$'
+      owner:
+        type: string
+      dependencies:
+        type: array
+        items:
+          type: string
+      effort:
+        $ref: '#/$defs/effort'
+      target_date:
+        type: string
+        format: date
+      acceptance_criteria:
+        type: array
+        minItems: 1
+        items:
+          type: string
+      rollback_or_risk:
+        type: string
+
+  verification_plan:
+    type: object
+    additionalProperties: false
+    required:
+      - required_checks
+      - success_criteria
+    properties:
+      required_checks:
+        type: array
+        minItems: 1
+        items:
+          $ref: '#/$defs/verification_test'
+      success_criteria:
+        type: array
+        items:
+          type: string
+      monitoring_window:
+        type: string
+      follow_up_date:
+        type: string
+        format: date
+
+  verification_test:
+    type: object
+    additionalProperties: false
+    required:
+      - id
+      - method
+      - target
+      - expected_result
+    properties:
+      id:
+        type: string
+        pattern: '^VERIFY-[0-9]{3,}$'
+      method:
+        type: string
+        enum:
+          - re_crawl
+          - rendered_comparison
+          - url_inspection
+          - search_console_review
+          - field_monitoring
+          - lab_test
+          - link_test
+          - redirect_test
+          - sitemap_reconciliation
+          - structured_data_validation
+          - mobile_viewport_test
+          - manual_review
+      target:
+        type: string
+      expected_result:
+        type: string
+      owner:
+        type: string
+      due_date:
+        type: string
+        format: date
+
+  evidence:
+    type: object
+    additionalProperties: false
+    required:
+      - source
+      - observation
+      - method
+      - observed_at
+      - coverage
+    properties:
+      source:
+        type: string
+        description: URL, crawl export, Search Console property, log source, or measurement tool.
+      observation:
+        type: string
+      method:
+        type: string
+      url_examples:
+        type: array
+        items:
+          type: string
+          format: uri
+      observed_at:
+        type: string
+        format: date-time
+      coverage:
+        type: string
+      raw_value:
+        type: string
+      expected_value:
+        type: string
+      limitations:
+        type: string
+
+  data_source:
+    type: object
+    additionalProperties: false
+    required:
+      - name
+      - type
+      - collected_at
+      - access_status
+    properties:
+      name:
+        type: string
+      type:
+        type: string
+        enum:
+          - crawler
+          - browser_render
+          - server_logs
+          - analytics
+          - search_console
+          - field_performance
+          - lab_performance
+          - sitemap
+          - robots_txt
+          - manual_review
+          - other
+      collected_at:
+        type: string
+        format: date-time
+      access_status:
+        type: string
+        enum: [available, partial, unavailable, not_applicable]
+      coverage:
+        type: string
+      freshness:
+        type: string
+      notes:
+        type: string
+
+  finding_scope:
+    type: object
+    additionalProperties: false
+    required:
+      - scope_type
+      - description
+    properties:
+      scope_type:
+        type: string
+        enum:
+          - sitewide
+          - subdomain
+          - locale
+          - template
+          - url_pattern
+          - url
+          - device
+          - sample
+          - operational_access
+      description:
+        type: string
+      affected_url_count:
+        type: integer
+        minimum: 0
+      affected_urls:
+        type: array
+        items:
+          type: string
+          format: uri
+      affected_templates:
+        type: array
+        items:
+          type: string
+      affected_devices:
+        type: array
+        items:
+          type: string
+          enum: [desktop, mobile, tablet, all]
+      sample_size:
+        type: integer
+        minimum: 0
+
+  page_type:
+    type: object
+    additionalProperties: false
+    required:
+      - name
+      - purpose
+      - expected_indexability
+    properties:
+      name:
+        type: string
+      purpose:
+        type: string
+      expected_indexability:
+        type: string
+        enum: [index, noindex, conditional, unknown]
+      expected_canonical_behavior:
+        type: string
+      expected_schema_types:
+        type: array
+        items:
+          type: string
+
+  validation_test:
+    type: object
+    additionalProperties: false
+    required:
+      - method
+      - expected_result
+    properties:
+      method:
+        type: string
+      expected_result:
+        type: string
+      timing:
+        type: string
+      owner:
+        type: string
+
+  severity:
+    type: string
+    enum: [critical, high, medium, low, informational]
+
+  confidence:
+    type: string
+    enum: [high, medium, low]
+
+  effort:
+    type: string
+    enum: [small, medium, large, unknown]
+
+  status:
+    type: string
+    enum:
+      - pass
+      - issue
+      - intentional exception
+      - not applicable
+      - unable to verify
+      - needs human review
+
+  checklist_category:
+    type: string
+    enum:
+      - noindex
+      - meta_titles
+      - meta_descriptions
+      - image_alt_text
+      - core_web_vitals
+      - xml_sitemap
+      - og_image
+      - broken_links
+      - heading_hierarchy
+      - url_slugs
+      - internal_links
+      - canonical_tags
+      - https
+      - image_optimization
+      - schema_markup
+      - search_console
+      - h1_usage
+      - robots_txt
+      - mobile_responsiveness
